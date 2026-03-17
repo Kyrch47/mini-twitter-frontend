@@ -1,1 +1,21 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --color-primary: #0d93f2;
+  --color-primary-dark: #fafafa;
+
+  --color-secondary: #62748e;
+  --color-secondary-dark: #90a1b9;
+  --color-secondary-input: #62748e;
+
+  --color-input-dark: #1D293D;
+
+  --color-horizontal-bar: #334155;
+  --color-input-border: #E2E8F0;
+
+  --color-bg-gradient-start: #0f172b;
+  --color-bg-gradient-end: #070b14;
+
+  --font-sans: "Manrope", sans-serif;
+}

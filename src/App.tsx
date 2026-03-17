@@ -1,8 +1,15 @@
+import { BrowserRouter, Routes, Route } from 'react-router';
+import Auth from './pages/Auth';
+import Home from './pages/Home';
+
 function App() {
   return (
-    <>
-      <h1>Mini Twitter</h1>
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/" element={<Home />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
