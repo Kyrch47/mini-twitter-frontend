@@ -26,7 +26,7 @@ const Tab = ({ label, isActive, onClick }: TabProps) => (
 function Auth() {
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   return (
-    <div className="flex flex-col items-center gap-8">
+    <div className="mx-auto flex w-105 flex-col items-center gap-8">
       <Logo />
       <div className="w-full flex justify-center border-b border-input-border dark:border-horizontal-bar">
         <Tab
@@ -54,7 +54,7 @@ function Auth() {
 
       {activeTab === "login" ? <LoginForm /> : <RegisterForm />}
 
-      <Link to="/" className="dark:text-secondary-dark">
+      <Link to="/" className="dark:text-secondary-dark hover:underline">
         Pular a para a home
       </Link>
 
