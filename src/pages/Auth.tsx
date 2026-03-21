@@ -15,7 +15,7 @@ const Tab = ({ label, isActive, onClick }: TabProps) => (
     onClick={onClick}
     className={`w-full p-4 font-semibold border-b-3 transition-all ${
       isActive
-        ? "text-white border-primary"
+        ? "text-primary border-primary dark:text-white"
         : "text-secondary-input border-transparent"
     }`}
   >
