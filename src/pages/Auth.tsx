@@ -4,36 +4,55 @@ import RegisterForm from "../components/auth/RegisterForm";
 import { Link } from "react-router";
 import Logo from "../components/common/Logo";
 
-function Auth() {
-  const [abaAtiva, setActiveTab] = useState<"login" | "register">("login");
+interface TabProps {
+  label: string;
+  isActive: boolean;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}
 
+const Tab = ({ label, isActive, onClick }: TabProps) => (
+  <button
+    onClick={onClick}
+    className={`w-full p-4 font-semibold border-b-3 transition-all ${
+      isActive
+        ? "text-white border-primary"
+        : "text-secondary-input border-transparent"
+    }`}
+  >
+    {label}
+  </button>
+);
+
+function Auth() {
+  const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   return (
     <div className="flex flex-col items-center gap-8">
       <Logo />
-
       <div className="w-full flex justify-center border-b border-input-border dark:border-horizontal-bar">
-        <button
-          className="w-full p-4 font-semibold text-secondary-input dark:text-secondary-dark"
+        <Tab
+          label="Login"
+          isActive={activeTab === "login"}
           onClick={() => setActiveTab("login")}
-        >
-          Login
-        </button>
-        <button
-          className="w-full p-4 font-semibold text-secondary-input  dark:text-secondary-dark"
+        />
+        <Tab
+          label="Cadastrar"
+          isActive={activeTab === "register"}
           onClick={() => setActiveTab("register")}
-        >
-          Cadastrar
-        </button>
+        />
       </div>
 
       <div className="self-start my-3">
-        <h1 className="text-3xl font-semibold">Olá, de novo!</h1>
+        <h1 className="text-3xl font-semibold">
+          {activeTab === "login" ? "Olá, de novo!" : "Olá,vamos conversar!"}
+        </h1>
         <p className="text-secondary-input dark:text-secondary-dark">
-          Por favor, insira os seus dados para fazer login.
+          {activeTab === "login"
+            ? "Por favor, insira os seus dados para fazer login."
+            : "Por favor, insira os dados solicitados para fazer cadastro."}
         </p>
       </div>
 
-      {abaAtiva === "login" ? <LoginForm /> : <RegisterForm />}
+      {activeTab === "login" ? <LoginForm /> : <RegisterForm />}
 
       <Link to="/" className="dark:text-secondary-dark">
         Pular a para a home
@@ -41,7 +60,8 @@ function Auth() {
 
       <p className="w-85 text-secondary-input dark:text-secondary-dark text-sm text-center">
         Ao clicar em continuar, você concorda com nossos{" "}
-        <span className="underline">Termos de Serviço</span> e <span className="underline">Política de Privacidade</span>.
+        <span className="underline">Termos de Serviço</span> e{" "}
+        <span className="underline">Política de Privacidade</span>.
       </p>
     </div>
   );
