@@ -8,7 +8,7 @@ import PrimaryButton from "../common/PrimaryButton";
 import { useUser } from "../../hooks/useUser";
 
 function Header() {
-  const { userName, setUserName } = useUser();
+  const { userName, userHandle, setUserName } = useUser();
   const isLoggedIn = Boolean(userName);
 
   const logoutMutation = useMutation({
@@ -62,7 +62,9 @@ function Header() {
           ) : (
             <div className="flex flex-1 items-center gap-3 justify-end">
               <div className="max-w-40 text-right">
-                <p className="text-sm text-secondary-dark">Usuário logado</p>
+                <p className="text-sm text-secondary-dark">
+                  {userHandle}
+                </p>
                 <p className="font-bold text-secondary-input dark:text-primary-dark overflow-hidden text-ellipsis whitespace-nowrap">
                   {userName}
                 </p>
