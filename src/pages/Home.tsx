@@ -5,6 +5,7 @@ import { getPosts, type Post } from "../api/posts.api";
 import { useDebounce } from "../hooks/useDebounce";
 import { useUser } from "../hooks/useUser";
 import { toUserHandle } from "../utils/userHandle";
+import CreatePost from "../components/home/CreatePost";
 import Header from "../components/home/Header";
 import Pagination from "../components/home/Pagination";
 import Tweet from "../components/home/Tweet";
@@ -21,6 +22,7 @@ function parsePageParam(value: string | null) {
 
 function Home() {
   const { userId, userName } = useUser();
+  const isAuthenticated = Boolean(userId && userName);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const page = parsePageParam(searchParams.get("page"));
@@ -132,8 +134,10 @@ function Home() {
       <Header searchValue={searchInput} onSearchChange={setSearchInput} />
 
       <main className="mx-auto w-full max-w-220 px-4 pt-6 sm:px-6 lg:px-8">
+        {isAuthenticated && <CreatePost />}
+
         {postsQuery.isLoading && (
-          <p className="text-secondary dark:text-secondary-dark">
+          <p className="mt-6 text-secondary dark:text-secondary-dark">
             Carregando posts...
           </p>
         )}
@@ -148,7 +152,7 @@ function Home() {
           </p>
         )}
 
-        <div className="flex flex-col gap-6">
+        <div className="mt-6 flex flex-col gap-6">
           {posts.map((post) => (
             <Tweet key={post.id} post={post} isOwner={isPostOwner(post)} />
           ))}

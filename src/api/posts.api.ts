@@ -35,6 +35,12 @@ type GetPostsParams = {
   search?: string;
 };
 
+export type CreatePostPayload = {
+  title: string;
+  content: string;
+  image?: string;
+};
+
 export async function getPosts({ page, search }: GetPostsParams) {
   const { data } = await api.get<GetPostsResponse>("/posts/", {
     params: {
@@ -43,5 +49,10 @@ export async function getPosts({ page, search }: GetPostsParams) {
     },
   });
 
+  return data;
+}
+
+export async function createPost(payload: CreatePostPayload) {
+  const { data } = await api.post("/posts/", payload);
   return data;
 }
