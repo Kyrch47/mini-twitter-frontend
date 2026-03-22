@@ -1,11 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { SearchNormal, LogoutCurve } from "iconsax-reactjs";
-import { TOKEN_KEY } from "../../api/api";
-import { getAuthErrorMessage, logoutUser } from "../../api/auth.api";
+import { logoutUser } from "../../api/auth.api";
 import Logo from "../common/Logo";
 import PrimaryButton from "../common/PrimaryButton";
 import { useUser } from "../../hooks/useUser";
+import { useAuthToken } from "../../hooks/useAuthToken";
+import { clearAuthToken } from "../../utils/auth";
 
 interface HeaderProps {
   searchValue: string;
@@ -13,15 +14,13 @@ interface HeaderProps {
 }
 
 function Header({ searchValue, onSearchChange }: HeaderProps) {
-  const { userName, userHandle, setUser } = useUser();
-  const isLoggedIn = Boolean(userName);
+  const { setUser } = useUser();
+  const { isAuthenticated: isLoggedIn } = useAuthToken();
 
   const logoutMutation = useMutation({
     mutationFn: logoutUser,
-    onSettled: () => {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem(TOKEN_KEY);
-      }
+    onMutate: () => {
+      clearAuthToken();
       setUser(null);
     },
   });
@@ -68,32 +67,18 @@ function Header({ searchValue, onSearchChange }: HeaderProps) {
             </div>
           ) : (
             <div className="flex flex-1 items-center gap-3 justify-end">
-              <div className="max-w-40 text-right">
-                <p className="text-sm text-secondary-dark">{userHandle}</p>
-                <p className="font-bold text-secondary-input dark:text-primary-dark overflow-hidden text-ellipsis whitespace-nowrap">
-                  {userName}
-                </p>
-              </div>
               <button
                 type="button"
                 onClick={() => logoutMutation.mutate()}
                 disabled={logoutMutation.isPending}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-dark transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-input-dark"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-dark transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-input-dark cursor-pointer"
               >
-                <LogoutCurve size={24} />
+                <LogoutCurve size={20} />
               </button>
             </div>
           )}
         </div>
       </header>
-
-      {logoutMutation.isError && (
-        <div className="mx-auto w-full max-w-360 px-4 pt-4 sm:px-6 lg:px-8">
-          <p className="text-sm text-red-400">
-            {getAuthErrorMessage(logoutMutation.error)}
-          </p>
-        </div>
-      )}
     </>
   );
 }

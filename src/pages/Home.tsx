@@ -2,8 +2,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { getPosts, type Post } from "../api/posts.api";
+import { useAuthToken } from "../hooks/useAuthToken";
 import { useDebounce } from "../hooks/useDebounce";
-import { useUser } from "../hooks/useUser";
 import { toUserHandle } from "../utils/userHandle";
 import CreatePost from "../components/home/CreatePost";
 import Header from "../components/home/Header";
@@ -21,8 +21,10 @@ function parsePageParam(value: string | null) {
 }
 
 function Home() {
-  const { userId, userName } = useUser();
-  const isAuthenticated = Boolean(userId && userName);
+  const {
+    isAuthenticated,
+    user: authUser,
+  } = useAuthToken();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const page = parsePageParam(searchParams.get("page"));
@@ -88,7 +90,10 @@ function Home() {
   const posts = postsQuery.data?.posts ?? [];
   const total = postsQuery.data?.total ?? 0;
   const limit = postsQuery.data?.limit ?? 10;
-  const currentUserHandle = useMemo(() => toUserHandle(userName), [userName]);
+  const currentUserHandle = useMemo(
+    () => toUserHandle(authUser.name),
+    [authUser.name],
+  );
 
   const handlePageChange = (nextPage: number) => {
     if (nextPage < 1 || nextPage === page) {
@@ -115,8 +120,8 @@ function Home() {
     const postOwnerId =
       post.authorId ?? post.userId ?? post.author?.id ?? post.user?.id ?? null;
 
-    if (userId && postOwnerId) {
-      return userId === postOwnerId;
+    if (authUser.id && postOwnerId) {
+      return authUser.id === postOwnerId;
     }
 
     const postOwnerName =

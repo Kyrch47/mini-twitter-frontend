@@ -5,12 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { createPost } from "../../api/posts.api";
 import { getAuthErrorMessage } from "../../api/auth.api";
-import { useUser } from "../../hooks/useUser";
+import { useAuthToken } from "../../hooks/useAuthToken";
 import PrimaryButton from "../common/PrimaryButton";
 import { createPostSchema, type CreatePostSchema } from "../../schemas/post.schema";
 
 function CreatePost() {
-  const { userId, userName } = useUser();
+  const { isAuthenticated } = useAuthToken();
   const queryClient = useQueryClient();
   const [showImageInput, setShowImageInput] = useState(false);
 
@@ -69,7 +69,7 @@ function CreatePost() {
     );
   }, [createPostMutation.isPending, watchedContent, watchedTitle]);
 
-  if (!userId || !userName) {
+  if (!isAuthenticated) {
     return null;
   }
 

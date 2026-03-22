@@ -1,6 +1,5 @@
 import axios, { AxiosHeaders } from "axios";
-
-export const TOKEN_KEY = "auth_token";
+import { getStoredAuthToken, setAuthToken } from "../utils/auth";
 
 const api = axios.create({
   baseURL: "http://localhost:3000",
@@ -11,14 +10,12 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  if (typeof window !== "undefined") {
-    const token = localStorage.getItem(TOKEN_KEY);
+  const token = getStoredAuthToken();
 
-    if (token) {
-      const headers = AxiosHeaders.from(config.headers);
-      headers.set("Authorization", `Bearer ${token}`);
-      config.headers = headers;
-    }
+  if (token) {
+    const headers = AxiosHeaders.from(config.headers);
+    headers.set("Authorization", `Bearer ${token}`);
+    config.headers = headers;
   }
 
   return config;
@@ -28,12 +25,8 @@ api.interceptors.response.use(
   (response) => {
     const token = response.data?.token;
 
-    if (
-      typeof window !== "undefined" &&
-      typeof token === "string" &&
-      token.length > 0
-    ) {
-      localStorage.setItem(TOKEN_KEY, token);
+    if (typeof token === "string" && token.length > 0) {
+      setAuthToken(token);
     }
 
     return response;
