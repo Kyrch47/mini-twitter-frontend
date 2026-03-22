@@ -26,7 +26,7 @@ const Tab = ({ label, isActive, onClick }: TabProps) => (
 function Auth() {
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   return (
-    <div className="mx-auto flex w-105 max-w-svw flex-col items-center gap-8 px-4">
+    <div className="mx-auto flex w-120 max-w-svw flex-col items-center gap-8 px-4">
       <Link to="/" className="h-7">
         <Logo />
       </Link>
