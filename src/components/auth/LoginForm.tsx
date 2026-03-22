@@ -1,4 +1,6 @@
+import { Sms } from "iconsax-reactjs";
 import Input from "../common/Input";
+import PasswordInput from "../common/PasswordInput";
 import PrimaryButton from "../common/PrimaryButton";
 
 function LoginForm() {
@@ -9,11 +11,11 @@ function LoginForm() {
         name="email"
         type="email"
         placeholder="Insira o seu e-mail"
+        icon={<Sms size={20} />}
       />
-      <Input
+      <PasswordInput
         label="Senha"
         name="password"
-        type="password"
         placeholder="Insira a sua senha"
       />
       <PrimaryButton type="submit" variant="filled">
