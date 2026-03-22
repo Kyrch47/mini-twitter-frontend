@@ -12,6 +12,11 @@ export async function loginUser(payload: LoginSchema) {
   return data;
 }
 
+export async function logoutUser() {
+  const { data } = await api.post("/auth/logout");
+  return data;
+}
+
 export function getAuthErrorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data;

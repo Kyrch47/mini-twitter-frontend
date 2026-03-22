@@ -1,8 +1,10 @@
+import Header from "../components/home/Header";
+
 function Home() {
   return (
-    <>
-      <p>Home</p>
-    </>
+    <div className="w-screen min-h-screen text-white">
+      <Header />
+    </div>
   );
 }
 

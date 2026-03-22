@@ -24,7 +24,7 @@ function PrimaryButton({
     filled:
       "bg-primary text-white border-primary hover:opacity-90 shadow-lg shadow-primary/20",
     bordered:
-      "bg-transparent text-secondary-dark border-input-border hover:bg-primary/10 dark:text-white dark:border-secondary-input",
+      "bg-transparent text-secondary border-input-border hover:bg-primary/10 dark:text-white dark:border-secondary-input",
   };
 
   const combinedClasses = `${baseStyle} ${variants[variant]} ${className}`;
