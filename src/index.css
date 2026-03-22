@@ -19,3 +19,7 @@
 
   --font-sans: "Manrope", sans-serif;
 }
+
+#root {
+  width: 100%;
+}

@@ -12,7 +12,7 @@ import PrimaryButton from "../common/PrimaryButton";
 
 function LoginForm() {
   const navigate = useNavigate();
-  const { setUserName } = useUser();
+  const { setUser } = useUser();
 
   const {
     register,
@@ -29,7 +29,10 @@ function LoginForm() {
   const loginMutation = useMutation({
     mutationFn: loginUser,
     onSuccess: (data) => {
-      setUserName(data.user.name);
+      setUser({
+        id: data.user.id,
+        name: data.user.name,
+      });
       navigate("/");
     },
   });

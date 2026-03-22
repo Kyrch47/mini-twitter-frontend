@@ -1,9 +1,172 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import { getPosts, type Post } from "../api/posts.api";
+import { useDebounce } from "../hooks/useDebounce";
+import { useUser } from "../hooks/useUser";
+import { toUserHandle } from "../utils/userHandle";
 import Header from "../components/home/Header";
+import Pagination from "../components/home/Pagination";
+import Tweet from "../components/home/Tweet";
+
+function parsePageParam(value: string | null) {
+  const numericPage = Number(value ?? "1");
+
+  if (!Number.isInteger(numericPage) || numericPage < 1) {
+    return 1;
+  }
+
+  return numericPage;
+}
 
 function Home() {
+  const { userId, userName } = useUser();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const page = parsePageParam(searchParams.get("page"));
+  const search = (searchParams.get("search") ?? "").trim();
+  const hasPageParam = searchParams.has("page");
+
+  const [searchInput, setSearchInput] = useState(search);
+  const debouncedSearch = useDebounce(searchInput, 500);
+
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
+  useEffect(() => {
+    if (hasPageParam) {
+      return;
+    }
+
+    setSearchParams(
+      (previousParams) => {
+        const nextParams = new URLSearchParams(previousParams);
+        nextParams.set("page", "1");
+        return nextParams;
+      },
+      { replace: true },
+    );
+  }, [hasPageParam, setSearchParams]);
+
+  useEffect(() => {
+    if (debouncedSearch === search) {
+      return;
+    }
+
+    setSearchParams(
+      (previousParams) => {
+        const nextParams = new URLSearchParams(previousParams);
+        const normalizedSearch = debouncedSearch.trim();
+
+        nextParams.set("page", "1");
+
+        if (normalizedSearch) {
+          nextParams.set("search", normalizedSearch);
+        } else {
+          nextParams.delete("search");
+        }
+
+        return nextParams;
+      },
+      { replace: true },
+    );
+  }, [debouncedSearch, search, setSearchParams]);
+
+  const postsQuery = useQuery({
+    queryKey: ["posts", page, search],
+    queryFn: () =>
+      getPosts({
+        page,
+        search: search || undefined,
+      }),
+    placeholderData: keepPreviousData,
+  });
+
+  const posts = postsQuery.data?.posts ?? [];
+  const total = postsQuery.data?.total ?? 0;
+  const limit = postsQuery.data?.limit ?? 10;
+  const currentUserHandle = useMemo(() => toUserHandle(userName), [userName]);
+
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage < 1 || nextPage === page) {
+      return;
+    }
+
+    setSearchParams((previousParams) => {
+      const nextParams = new URLSearchParams(previousParams);
+      nextParams.set("page", String(nextPage));
+
+      if (search) {
+        nextParams.set("search", search);
+      } else {
+        nextParams.delete("search");
+      }
+
+      return nextParams;
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const isPostOwner = (post: Post) => {
+    const postOwnerId =
+      post.authorId ?? post.userId ?? post.author?.id ?? post.user?.id ?? null;
+
+    if (userId && postOwnerId) {
+      return userId === postOwnerId;
+    }
+
+    const postOwnerName =
+      post.authorName ?? post.author?.name ?? post.user?.name ?? null;
+
+    if (!currentUserHandle || !postOwnerName) {
+      return false;
+    }
+
+    return toUserHandle(postOwnerName) === currentUserHandle;
+  };
+
   return (
-    <div className="w-screen min-h-screen text-white">
-      <Header />
+    <div className="w-full min-h-screen text-white">
+      <Header searchValue={searchInput} onSearchChange={setSearchInput} />
+
+      <main className="mx-auto w-full max-w-220 px-4 pt-6 sm:px-6 lg:px-8">
+        {postsQuery.isLoading && (
+          <p className="text-secondary dark:text-secondary-dark">
+            Carregando posts...
+          </p>
+        )}
+
+        {postsQuery.isError && (
+          <p className="text-red-500">Nao foi possivel carregar os posts.</p>
+        )}
+
+        {!postsQuery.isLoading && !postsQuery.isError && posts.length === 0 && (
+          <p className="text-secondary dark:text-secondary-dark">
+            Nenhum post encontrado para essa busca.
+          </p>
+        )}
+
+        <div className="flex flex-col gap-6">
+          {posts.map((post) => (
+            <Tweet key={post.id} post={post} isOwner={isPostOwner(post)} />
+          ))}
+        </div>
+
+        {postsQuery.isFetching && !postsQuery.isLoading && (
+          <p className="mt-4 text-center text-sm text-secondary dark:text-secondary-dark">
+            Atualizando...
+          </p>
+        )}
+
+        <Pagination
+          currentPage={page}
+          total={total}
+          limit={limit}
+          onPageChange={handlePageChange}
+        />
+      </main>
     </div>
   );
 }

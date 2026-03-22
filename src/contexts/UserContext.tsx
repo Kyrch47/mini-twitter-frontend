@@ -1,36 +1,26 @@
-import { type PropsWithChildren, useMemo, useState } from "react";
-import { UserContext } from "./user-context";
-
-function toUserHandle(name: string | null) {
-  if (!name) {
-    return null;
-  }
-
-  const normalizedName = name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\s+/g, "")
-    .replace(/[^a-zA-Z0-9_]/g, "")
-    .toLowerCase();
-
-  if (normalizedName.length === 0) {
-    return null;
-  }
-
-  return `@${normalizedName}`;
-}
+import { type PropsWithChildren, useCallback, useMemo, useState } from "react";
+import { type AuthUser, UserContext } from "./user-context";
+import { toUserHandle } from "../utils/userHandle";
 
 function UserProvider({ children }: PropsWithChildren) {
+  const [userId, setUserId] = useState<number | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const userHandle = useMemo(() => toUserHandle(userName), [userName]);
 
+  const setUser = useCallback((user: AuthUser | null) => {
+    setUserId(user?.id ?? null);
+    setUserName(user?.name ?? null);
+  }, []);
+
   const value = useMemo(
     () => ({
+      userId,
       userName,
       userHandle,
+      setUser,
       setUserName,
     }),
-    [userName, userHandle],
+    [userId, userName, userHandle, setUser],
   );
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

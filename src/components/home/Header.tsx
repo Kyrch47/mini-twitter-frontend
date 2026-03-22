@@ -7,8 +7,13 @@ import Logo from "../common/Logo";
 import PrimaryButton from "../common/PrimaryButton";
 import { useUser } from "../../hooks/useUser";
 
-function Header() {
-  const { userName, userHandle, setUserName } = useUser();
+interface HeaderProps {
+  searchValue: string;
+  onSearchChange: (value: string) => void;
+}
+
+function Header({ searchValue, onSearchChange }: HeaderProps) {
+  const { userName, userHandle, setUser } = useUser();
   const isLoggedIn = Boolean(userName);
 
   const logoutMutation = useMutation({
@@ -17,7 +22,7 @@ function Header() {
       if (typeof window !== "undefined") {
         localStorage.removeItem(TOKEN_KEY);
       }
-      setUserName(null);
+      setUser(null);
     },
   });
 
@@ -40,6 +45,8 @@ function Header() {
               />
               <input
                 type="text"
+                value={searchValue}
+                onChange={(event) => onSearchChange(event.target.value)}
                 placeholder="Buscar por post..."
                 className="w-full rounded-lg text-secondary bg-white border border-input-border py-2 pr-2 pl-12 placeholder:text-secondary-dark dark:text-secondary-dark dark:bg-input-dark dark:border-input-dark dark:placeholder:text-secondary"
               />
@@ -62,9 +69,7 @@ function Header() {
           ) : (
             <div className="flex flex-1 items-center gap-3 justify-end">
               <div className="max-w-40 text-right">
-                <p className="text-sm text-secondary-dark">
-                  {userHandle}
-                </p>
+                <p className="text-sm text-secondary-dark">{userHandle}</p>
                 <p className="font-bold text-secondary-input dark:text-primary-dark overflow-hidden text-ellipsis whitespace-nowrap">
                   {userName}
                 </p>

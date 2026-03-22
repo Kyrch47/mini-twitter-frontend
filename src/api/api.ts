@@ -28,7 +28,13 @@ api.interceptors.response.use(
   (response) => {
     const token = response.data?.token;
 
-    localStorage.setItem("auth_token", token);
+    if (
+      typeof window !== "undefined" &&
+      typeof token === "string" &&
+      token.length > 0
+    ) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
 
     return response;
   },
