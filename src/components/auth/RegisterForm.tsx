@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getRegisterErrorMessage, registerUser } from "../../api/auth.api";
+import { getAuthErrorMessage, registerUser } from "../../api/auth.api";
 import { registerSchema, type RegisterSchema } from "../../schemas/auth.schema";
 import Input from "../common/Input";
 import PasswordInput from "../common/PasswordInput";
@@ -68,7 +68,7 @@ function RegisterForm() {
 
       {registerMutation.isError && (
         <p className="text-sm text-red-500">
-          {getRegisterErrorMessage(registerMutation.error)}
+          {getAuthErrorMessage(registerMutation.error)}
         </p>
       )}
 

@@ -1,13 +1,18 @@
 import axios from "axios";
 import api from "./api";
-import type { RegisterSchema } from "../schemas/auth.schema";
+import type { LoginSchema, RegisterSchema } from "../schemas/auth.schema";
 
 export async function registerUser(payload: RegisterSchema) {
   const { data } = await api.post("/auth/register", payload);
   return data;
 }
 
-export function getRegisterErrorMessage(error: unknown) {
+export async function loginUser(payload: LoginSchema) {
+  const { data } = await api.post("/auth/login", payload);
+  return data;
+}
+
+export function getAuthErrorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data;
 

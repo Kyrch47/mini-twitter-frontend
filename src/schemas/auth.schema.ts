@@ -7,3 +7,10 @@ export const registerSchema = z.object({
 });
 
 export type RegisterSchema = z.infer<typeof registerSchema>;
+
+export const loginSchema = z.object({
+  email: z.email("Informe um e-mail válido"),
+  password: z.string().min(1, "A senha é obrigatória"),
+});
+
+export type LoginSchema = z.infer<typeof loginSchema>;

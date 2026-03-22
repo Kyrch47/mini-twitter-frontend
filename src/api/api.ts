@@ -8,4 +8,15 @@ const api = axios.create({
   timeout: 10000,
 });
 
+api.interceptors.response.use(
+  (response) => {
+    const token = response.data?.token;
+
+    localStorage.setItem("auth_token", token);
+
+    return response;
+  },
+  (e) => Promise.reject(e),
+);
+
 export default api;
