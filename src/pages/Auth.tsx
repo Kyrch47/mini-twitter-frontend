@@ -52,11 +52,13 @@ function Auth() {
         </p>
       </div>
 
-      {activeTab === "login" ? <LoginForm /> : <RegisterForm />}
+      <div className="w-full flex flex-col gap-3">
+        {activeTab === "login" ? <LoginForm /> : <RegisterForm />}
 
-      <Link to="/" className="dark:text-secondary-dark hover:underline">
-        Pular a para a home
-      </Link>
+        <Link to="/" className=" text-primary hover:underline self-center">
+          ou continue sem login
+        </Link>
+      </div>
 
       <p className="w-85 text-secondary-input dark:text-secondary-dark text-sm text-center">
         Ao clicar em continuar, você concorda com nossos{" "}

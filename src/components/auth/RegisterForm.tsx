@@ -25,7 +25,7 @@ function RegisterForm() {
         name="password"
         placeholder="Insira a sua senha"
       />
-      <PrimaryButton type="submit" variant="filled">
+      <PrimaryButton type="submit" variant="filled" className="mt-4">
         Continuar
       </PrimaryButton>
     </form>
