@@ -1,11 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { getPosts, type Post } from "../api/posts.api";
 import { useAuthToken } from "../hooks/useAuthToken";
 import { useDebounce } from "../hooks/useDebounce";
 import { toUserHandle } from "../utils/userHandle";
 import CreatePost from "../components/home/CreatePost";
+import Logo from "../components/common/Logo";
 import Header from "../components/home/Header";
 import Pagination from "../components/home/Pagination";
 import Tweet from "../components/home/Tweet";
@@ -135,10 +136,10 @@ function Home() {
   };
 
   return (
-    <div className="w-full min-h-screen text-white">
+    <div className="flex min-h-screen w-full flex-col text-white">
       <Header searchValue={searchInput} onSearchChange={setSearchInput} />
 
-      <main className="mx-auto w-full max-w-220 px-4 pt-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-220 flex-1 px-4 pt-6 sm:px-6 lg:px-8">
         {isAuthenticated && <CreatePost />}
 
         {postsQuery.isLoading && (
@@ -176,6 +177,17 @@ function Home() {
           onPageChange={handlePageChange}
         />
       </main>
+
+      <footer className="w-full bg-primary-dark py-6 dark:border-input-dark dark:bg-bg-gradient-start">
+        <div className="flex h-full w-full items-center gap-4 px-6 sm:px-12">
+          <Link
+            to="/"
+            className="h-4 flex-1 justify-start hidden sm:block"
+          >
+            <Logo />
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }
