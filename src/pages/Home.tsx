@@ -7,6 +7,7 @@ import { useDebounce } from "../hooks/useDebounce";
 import { toUserHandle } from "../utils/userHandle";
 import CreatePost from "../components/home/CreatePost";
 import Logo from "../components/common/Logo";
+import EditPostModal from "../components/home/EditPostModal";
 import Header from "../components/home/Header";
 import Pagination from "../components/home/Pagination";
 import Tweet from "../components/home/Tweet";
@@ -33,6 +34,7 @@ function Home() {
   const hasPageParam = searchParams.has("page");
 
   const [searchInput, setSearchInput] = useState(search);
+  const [editingPost, setEditingPost] = useState<Post | null>(null);
   const debouncedSearch = useDebounce(searchInput, 500);
 
   useEffect(() => {
@@ -160,7 +162,12 @@ function Home() {
 
         <div className="mt-6 flex flex-col gap-6">
           {posts.map((post) => (
-            <Tweet key={post.id} post={post} isOwner={isPostOwner(post)} />
+            <Tweet
+              key={post.id}
+              post={post}
+              isOwner={isPostOwner(post)}
+              onEdit={setEditingPost}
+            />
           ))}
         </div>
 
@@ -177,6 +184,10 @@ function Home() {
           onPageChange={handlePageChange}
         />
       </main>
+
+      {editingPost && (
+        <EditPostModal post={editingPost} onClose={() => setEditingPost(null)} />
+      )}
 
       <footer className="w-full bg-primary-dark py-6 dark:border-input-dark dark:bg-bg-gradient-start">
         <div className="flex h-full w-full items-center gap-4 px-6 sm:px-12">

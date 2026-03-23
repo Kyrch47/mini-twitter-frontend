@@ -5,6 +5,7 @@ import { toUserHandle } from "../../utils/userHandle";
 interface TweetProps {
   post: Post;
   isOwner: boolean;
+  onEdit?: (post: Post) => void;
 }
 
 function formatPostDate(value?: string) {
@@ -22,7 +23,7 @@ function formatPostDate(value?: string) {
   return new Intl.DateTimeFormat("pt-BR").format(parsedDate);
 }
 
-function Tweet({ post, isOwner }: TweetProps) {
+function Tweet({ post, isOwner, onEdit }: TweetProps) {
   const author = post.author ?? post.user;
   const authorName = post.authorName ?? author?.name ?? "Usuario";
   const authorHandle = toUserHandle(authorName) ?? "@usuario";
@@ -53,6 +54,7 @@ function Tweet({ post, isOwner }: TweetProps) {
         {isOwner && (
           <button
             type="button"
+            onClick={() => onEdit?.(post)}
             className="rounded-full p-2 text-primary bg-input-border/70 dark:bg-secondary/20 dark:text-secondary-dark transition-opacity hover:opacity-80 cursor-pointer"
             aria-label="Editar post"
             title="Editar post"

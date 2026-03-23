@@ -41,6 +41,12 @@ export type CreatePostPayload = {
   image?: string;
 };
 
+export type UpdatePostPayload = {
+  title: string;
+  content: string;
+  image?: string;
+};
+
 export async function getPosts({ page, search }: GetPostsParams) {
   const { data } = await api.get<GetPostsResponse>("/posts/", {
     params: {
@@ -54,5 +60,15 @@ export async function getPosts({ page, search }: GetPostsParams) {
 
 export async function createPost(payload: CreatePostPayload) {
   const { data } = await api.post("/posts/", payload);
+  return data;
+}
+
+export async function updatePost(postId: number, payload: UpdatePostPayload) {
+  const { data } = await api.put(`/posts/${postId}`, payload);
+  return data;
+}
+
+export async function deletePost(postId: number) {
+  const { data } = await api.delete(`/posts/${postId}`);
   return data;
 }
