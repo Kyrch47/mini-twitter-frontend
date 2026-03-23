@@ -1,5 +1,7 @@
 import { Edit2, Heart } from "iconsax-reactjs";
-import type { Post } from "../../api/posts.api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { togglePostLike, type Post } from "../../api/posts.api";
 import { toUserHandle } from "../../utils/userHandle";
 
 interface TweetProps {
@@ -24,6 +26,12 @@ function formatPostDate(value?: string) {
 }
 
 function Tweet({ post, isOwner, onEdit }: TweetProps) {
+  const queryClient = useQueryClient();
+  const [isOptimisticLiked, setIsOptimisticLiked] = useState(false);
+  const [likesCount, setLikesCount] = useState(post.likesCount ?? 0);
+  const [isLikeFeedbackActive, setIsLikeFeedbackActive] = useState(false);
+  const animationTimeoutRef = useRef<number | null>(null);
+
   const author = post.author ?? post.user;
   const authorName = post.authorName ?? author?.name ?? "Usuario";
   const authorHandle = toUserHandle(authorName) ?? "@usuario";
@@ -31,6 +39,57 @@ function Tweet({ post, isOwner, onEdit }: TweetProps) {
   const title = post.title?.trim();
   const body = post.content ?? post.description ?? "";
   const imageUrl = post.imageUrl ?? post.image;
+  const hasLikes = likesCount >= 1;
+
+  useEffect(() => {
+    setLikesCount(post.likesCount ?? 0);
+  }, [post.likesCount]);
+
+  useEffect(() => {
+    return () => {
+      if (animationTimeoutRef.current !== null) {
+        window.clearTimeout(animationTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const likeMutation = useMutation({
+    mutationFn: () => togglePostLike(post.id),
+    onMutate: () => {
+      const previousState = {
+        isOptimisticLiked,
+        likesCount,
+      };
+
+      const nextLiked = !isOptimisticLiked;
+      setIsOptimisticLiked(nextLiked);
+      setLikesCount((currentCount) =>
+        Math.max(0, currentCount + (nextLiked ? 1 : -1)),
+      );
+
+      if (animationTimeoutRef.current !== null) {
+        window.clearTimeout(animationTimeoutRef.current);
+      }
+
+      setIsLikeFeedbackActive(true);
+      animationTimeoutRef.current = window.setTimeout(() => {
+        setIsLikeFeedbackActive(false);
+      }, 1000);
+
+      return previousState;
+    },
+    onError: (_error, _variables, context) => {
+      if (!context) {
+        return;
+      }
+
+      setIsOptimisticLiked(context.isOptimisticLiked);
+      setLikesCount(context.likesCount);
+    },
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["posts"] });
+    },
+  });
 
   return (
     <article className="rounded-xl border border-input-border bg-white dark:border-secondary-input dark:bg-input-dark p-5">
@@ -87,8 +146,29 @@ function Tweet({ post, isOwner, onEdit }: TweetProps) {
         </div>
       )}
 
-      <div className="mt-6">
-        <Heart size={30} color="#EF5B5B" />
+      <div className="mt-6 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => likeMutation.mutate()}
+          disabled={likeMutation.isPending}
+          className={`cursor-pointer rounded-full transition-all duration-200 ${
+            isLikeFeedbackActive ? "scale-110" : "scale-100"
+          } ${likeMutation.isPending ? "opacity-70" : "opacity-100"}`}
+          aria-label={isOptimisticLiked ? "Remover curtida" : "Curtir post"}
+          title={isOptimisticLiked ? "Remover curtida" : "Curtir post"}
+        >
+          <Heart
+            size={30}
+            variant={isLikeFeedbackActive ? "Bold" : "Outline"}
+            color="#EF5B5B"
+          />
+        </button>
+
+        {hasLikes && (
+          <p className="text-secondary-dark dark:text-secondary text-sm">
+            {likesCount} {likesCount === 1 ? "curtida" : "curtidas"}
+          </p>
+        )}
       </div>
     </article>
   );

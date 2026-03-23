@@ -72,3 +72,8 @@ export async function deletePost(postId: number) {
   const { data } = await api.delete(`/posts/${postId}`);
   return data;
 }
+
+export async function togglePostLike(postId: number) {
+  const { data } = await api.post(`/posts/${postId}/like`);
+  return data;
+}
