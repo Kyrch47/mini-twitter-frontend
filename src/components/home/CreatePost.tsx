@@ -79,7 +79,7 @@ function CreatePost() {
         <textarea
           {...register("content")}
           rows={4}
-          placeholder="E aí, o que esta rolando?"
+          placeholder="E aí, o que está rolando?"
           className="w-full resize-none border-none bg-transparent text-secondary break-all placeholder:text-secondary-dark focus:outline-none dark:text-secondary-dark dark:placeholder:text-secondary"
         />
 
